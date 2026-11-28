@@ -558,18 +558,31 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
      * Used by the folder's long-press menu.
      */
     public void openAndEditName() {
-        if (!isOpen() && !isDestroyed()) {
-            animateOpen();
+        if (isOpen()) {
+            showFolderNameForEditing();
+            return;
         }
-        // After the open animation has started, so the field is laid out and can take focus.
-        postDelayed(() -> {
-            if (isOpen()) {
-                mFolderName.showKeyboard();
-            }
-        }, EDIT_NAME_DELAY_MS);
+        if (isDestroyed()) return;
+        // The name field takes focus once the open animation has ended, after its own focus
+        // handling, which would otherwise move the focus to the first item again.
+        mEditNameOnOpen = true;
+        animateOpen();
     }
 
-    private static final long EDIT_NAME_DELAY_MS = 150;
+    private boolean mEditNameOnOpen;
+    private boolean mHideNameAfterEdit;
+
+    /**
+     * LC: focuses the name field for typing. A narrow folder hides its name (see
+     * {@link #onSizeChanged}); it is shown while it is being edited.
+     */
+    private void showFolderNameForEditing() {
+        if (mFolderName.getVisibility() != View.VISIBLE) {
+            mFolderName.setVisibility(View.VISIBLE);
+            mHideNameAfterEdit = true;
+        }
+        mFolderName.showKeyboard();
+    }
 
     public void startEditingFolderName() {
         showLabelSuggestions();
@@ -605,6 +618,10 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
         Selection.setSelection(mFolderName.getText(), 0, 0);
         mIsEditingName = false;
+        if (mHideNameAfterEdit) {
+            mHideNameAfterEdit = false;
+            mFolderName.setVisibility(View.GONE);
+        }
         return true;
     }
 
@@ -920,6 +937,11 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
                         FOLDER_OPENED_MESSAGE);
 
                 mContent.setFocusOnFirstChild();
+                // LC: opened by the long-press menu's "Rename"
+                if (mEditNameOnOpen) {
+                    mEditNameOnOpen = false;
+                    if (isOpen()) showFolderNameForEditing();
+                }
             }
         });
 
@@ -1115,6 +1137,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     private void closeComplete(boolean wasAnimated) {
         mIsOpen = false;
+        mEditNameOnOpen = false;
 
         // TODO: Clear all active animations.
         BaseDragLayer parent = (BaseDragLayer) getParent();

@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.ViewGroup
 import app.lawnchair.gestures.IconSwipeGestureTarget
+import com.android.launcher3.BubbleTextView
 import com.android.launcher3.CellLayout
 import com.android.launcher3.DeviceProfile
 import com.android.launcher3.PagedView
@@ -162,7 +163,13 @@ class HotseatPagedView @JvmOverloads constructor(
                 // Include the icon's translation (e.g. from Hotseat.adjustForBubbleBar()).
                 val iconX = containerX - child.left - child.translationX
                 val iconY = containerY - child.top - child.translationY
-                if (Utilities.pointInView(child, iconX, iconY, 0f)) return child
+                // Only where an app icon takes the touch down itself, not in its padding.
+                val hit = if (child is BubbleTextView) {
+                    child.acceptsTouchDownAt(iconX, iconY)
+                } else {
+                    Utilities.pointInView(child, iconX, iconY, 0f)
+                }
+                if (hit) return child
             }
         }
         return null

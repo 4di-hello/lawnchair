@@ -1,6 +1,13 @@
-**TL;DR:** Lawnchair-Fork, Stand 24.11.2026. Gesten auf App-Symbolen funktionieren jetzt in alle vier Richtungen, auch auf Ordnern und pro Element. Sie können auch Verknüpfungen öffnen, etwa einen bestimmten Chat. Ins Internet geht der Launcher nur noch für Updates.
+**TL;DR:** Lawnchair-Fork, Stand 28.11.2026. Gesten auf App-Symbolen funktionieren jetzt in alle vier Richtungen, auch auf Ordnern und pro Element. Sie können auch Verknüpfungen öffnen, etwa einen bestimmten Chat. Ins Internet geht der Launcher nur noch für Updates.
 
 ## Neu in diesem Stand
+- **Fehlerbehebungen aus den Lawnchair-PRs:**
+  - Ordner „Umbenennen“ setzt den Cursor zuverlässig ins Namensfeld, auch bei schmalen Ordnern.
+  - Eigene Ordner- und Verknüpfungssymbole laden nach einer Wiederherstellung nach, sobald das Icon-Pack da ist.
+  - Eingefügte Verknüpfungen übernehmen spätere Änderungen der App und werden vom Screenreader mit eigenem Namen vorgelesen.
+  - Automatische Sicherung löscht nur noch eigene Sicherungsdateien und behält immer die neueste.
+  - Treffer der Einstellungssuche in der App-Suche öffnen immer die richtige Stelle.
+  - Dock-Gesten reagieren nicht mehr im leeren Randbereich über den Symbolen.
 - **Verknüpfung als Gestenziel** wird beim Auswählen sofort angeheftet, damit die App sie nicht vorher zurückziehen kann.
 - **Aktionen als Startbildschirm-Verknüpfung:** App-Verknüpfungen werden dort nicht mehr angeboten, weil sie von dort nicht starten würden.
 - **Ordner-Vorschau** zeigt die ersten vier Apps wie Nova (abschaltbar unter Ordner).
