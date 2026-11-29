@@ -5,7 +5,8 @@
   - Ordner „Umbenennen“ setzt den Cursor zuverlässig ins Namensfeld, auch bei schmalen Ordnern.
   - Eigene Ordner- und Verknüpfungssymbole laden nach einer Wiederherstellung nach, sobald das Icon-Pack da ist.
   - Eingefügte Verknüpfungen übernehmen spätere Änderungen der App und werden vom Screenreader mit eigenem Namen vorgelesen.
-  - Automatische Sicherung löscht nur noch eigene Sicherungsdateien und behält immer die neueste.
+  - Automatische Sicherung löscht nur noch Sicherungen, die sie selbst angelegt hat, immer die ältesten zuerst. Sicherungen von vor diesem Stand bleiben liegen und können von Hand gelöscht werden.
+  - Launcher-Einstellungen sind in der App-Suche schon ab zwei Zeichen auffindbar.
   - Treffer der Einstellungssuche in der App-Suche öffnen immer die richtige Stelle.
   - Dock-Gesten reagieren nicht mehr im leeren Randbereich über den Symbolen.
 - **Verknüpfung als Gestenziel** wird beim Auswählen sofort angeheftet, damit die App sie nicht vorher zurückziehen kann.
