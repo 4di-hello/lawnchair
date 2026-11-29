@@ -1076,6 +1076,18 @@ class PreferenceManager2 @Inject constructor(
         }
     }
 
+    /**
+     * Fork: removes the settings kept per home screen item (gestures, own name and icon), e.g.
+     * when another layout is imported and the ids belong to other items.
+     */
+    suspend fun clearItemSettings() {
+        preferencesDataStore.edit { prefs ->
+            prefs.asMap().keys
+                .filter { key -> listOf("item:", "item_title:", "folder_icon:").any { key.name.startsWith(it) } }
+                .forEach { key -> prefs.remove(stringPreferencesKey(key.name)) }
+        }
+    }
+
     /** Fork: removes one stored gesture; an item then uses its app's gesture again. */
     suspend fun removeStoredIconGesture(prefKey: String) {
         preferencesDataStore.edit { it.remove(stringPreferencesKey(prefKey)) }

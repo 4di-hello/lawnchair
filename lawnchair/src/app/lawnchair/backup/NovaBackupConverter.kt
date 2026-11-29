@@ -10,6 +10,7 @@ import android.os.Process
 import android.util.Log
 import app.lawnchair.DeviceProfileOverrides
 import app.lawnchair.preferences.PreferenceManager
+import app.lawnchair.preferences2.PreferenceManager2
 import com.android.launcher3.GridType
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.LauncherSettings.Favorites
@@ -82,6 +83,8 @@ class NovaBackupConverter(
         val shortcutCount: Int,
         val iconPackPackage: String?,
         val iconPackLabel: String?,
+        // Fork: gestures that can be taken over (see NovaGestures)
+        val gestureCount: Int = 0,
     )
 
     private data class NovaConfig(
@@ -118,6 +121,7 @@ class NovaBackupConverter(
 
             val novaConfig = parseNovaConfig(xmlFile)
             val (apps, widgets, folders, shortcuts) = countItems(dbFile)
+            val gestures = parseGestures(dbFile, xmlFile)
 
             NovaBackupInfo(
                 columns = novaConfig.columns,
@@ -131,6 +135,7 @@ class NovaBackupConverter(
                 iconPackLabel = novaConfig.iconPackPackage?.let { packageName ->
                     resolveIconPackLabel(packageName)
                 },
+                gestureCount = gestures.count,
             )
         } finally {
             tempDir.deleteRecursively()
@@ -142,10 +147,11 @@ class NovaBackupConverter(
         tempDir.mkdirs()
 
         try {
-            extractFromZip(uri, tempDir, setOf(NOVA_DB))
+            extractFromZip(uri, tempDir, setOf(NOVA_DB, NOVA_XML))
 
             val novaDbFile = File(tempDir, NOVA_DB)
             require(novaDbFile.exists()) { "Missing $NOVA_DB" }
+            val gestures = parseGestures(novaDbFile, File(tempDir, NOVA_XML))
 
             val stagedDbFile = File(tempDir, NOVA_WORKSPACE_DB)
             val importedDeepShortcuts = createRestoredDb(novaDbFile, stagedDbFile)
@@ -180,10 +186,29 @@ class NovaBackupConverter(
             val dbController = ModelDbController(context)
             RestoreDbTask.performRestore(context, dbController)
 
-            pinImportedDeepShortcuts(importedDeepShortcuts)
+            // Fork: settings of the previous layout's items would now apply to other items with
+            // the same id; then the Nova gestures, keyed by the imported items' ids.
+            val prefs2 = PreferenceManager2.getInstance(context)
+            prefs2.clearItemSettings()
+            NovaGestures.apply(prefs2, gestures)
+
+            val shortcutsToPin = (importedDeepShortcuts.keys + gestures.shortcuts.keys).associateWith { pkg ->
+                importedDeepShortcuts[pkg].orEmpty() + gestures.shortcuts[pkg].orEmpty()
+            }
+            pinImportedDeepShortcuts(shortcutsToPin)
         } finally {
             tempDir.deleteRecursively()
         }
+    }
+
+    private fun parseGestures(dbFile: File, xmlFile: File): NovaGestures.Parsed = try {
+        SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY).use {
+            NovaGestures.parse(it, xmlFile)
+        }
+    } catch (e: Exception) {
+        // A backup without gestures (or of an old Nova version) is still imported.
+        Log.w(TAG, "Could not read the Nova gestures", e)
+        NovaGestures.Parsed(emptyList(), emptyList(), 0)
     }
 
     private fun resolveIconPackLabel(packageName: String): String = try {

@@ -130,6 +130,7 @@ private fun BackupInfoGroup(info: NovaBackupInfo) {
         BackupInfoIntPreference(R.string.nova_widget_label, info.widgetCount)
         BackupInfoIntPreference(R.string.nova_folder_label, info.folderCount)
         BackupInfoIntPreference(R.string.nova_shortcut_label, info.shortcutCount)
+        BackupInfoIntPreference(R.string.nova_gesture_label, info.gestureCount)
         BackupInfoStringPreference(R.string.nova_icon_pack_label, info.iconPackLabel)
     }
 }

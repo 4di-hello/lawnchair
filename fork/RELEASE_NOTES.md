@@ -1,6 +1,7 @@
-**TL;DR:** Lawnchair-Fork, Stand 28.11.2026. Gesten auf App-Symbolen funktionieren jetzt in alle vier Richtungen, auch auf Ordnern und pro Element. Sie können auch Verknüpfungen öffnen, etwa einen bestimmten Chat. Ins Internet geht der Launcher nur noch für Updates.
+**TL;DR:** Lawnchair-Fork, Stand 29.11.2026. Gesten auf App-Symbolen funktionieren jetzt in alle vier Richtungen, auch auf Ordnern und pro Element. Sie können auch Verknüpfungen öffnen, etwa einen bestimmten Chat. Ins Internet geht der Launcher nur noch für Updates.
 
 ## Neu in diesem Stand
+- **Nova-Gesten übernehmen:** „Nova-Backup wiederherstellen“ übernimmt jetzt auch die Wischgesten nach oben und unten auf Apps, Ordnern und Verknüpfungen sowie die Startbildschirm-Gesten (Wischen, Zwei-Finger-Wischen, Doppeltippen). Ziele sind Apps, App-Verknüpfungen (z. B. Tasker-Tasks) und Nova-Aktionen wie App-Übersicht, Benachrichtigungen, Letzte Apps und Suche. Nova-eigene Ziele wie „Nova-Einstellungen“ werden ausgelassen. Die Vorschau zeigt, wie viele Gesten übernommen werden. Achtung: Eigene Gesten, Namen und Symbole einzelner Elemente des bisherigen Layouts werden dabei entfernt, weil das Layout ersetzt wird.
 - **Fehlerbehebungen aus den Lawnchair-PRs:**
   - Ordner „Umbenennen“ setzt den Cursor zuverlässig ins Namensfeld, auch bei schmalen Ordnern.
   - Eigene Ordner- und Verknüpfungssymbole laden nach einer Wiederherstellung nach, sobald das Icon-Pack da ist.
