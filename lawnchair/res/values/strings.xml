@@ -638,6 +638,7 @@
     <string name="nova_widget_label">Widgets</string>
     <string name="nova_folder_label">Folders</string>
     <string name="nova_shortcut_label">Shortcuts</string>
+    <string name="nova_gesture_label">Gestures</string>
     <string name="nova_icon_pack_label">Icon pack</string>
 
     <string name="create_backup_description">Export settings and launcher layout</string>

@@ -512,6 +512,7 @@
     <string name="nova_widget_label">Widgets</string>
     <string name="nova_folder_label">Ordner</string>
     <string name="nova_shortcut_label">Verknüpfungen</string>
+    <string name="nova_gesture_label">Gesten</string>
     <string name="nova_icon_pack_label">Symbol-Paket</string>
     <string name="create_backup_description">Einstellungen und Launcher-Layout exportieren</string>
     <string name="restore_backup_description">Eine zuvor erstellte Sicherung importieren</string>
