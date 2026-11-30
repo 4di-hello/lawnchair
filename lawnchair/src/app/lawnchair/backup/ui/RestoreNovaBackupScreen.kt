@@ -71,7 +71,7 @@ internal fun RestoreNovaBackupScreen(
     val state = viewModel.state.collectAsStateWithLifecycle()
     var askWithoutSafetyBackup by remember { mutableStateOf(false) }
 
-    CollectEvents(viewModel.events, onSafetyBackupFailed = { askWithoutSafetyBackup = true })
+    CollectEvents(viewModel.events, onSafetyBackupError = { askWithoutSafetyBackup = true })
 
     if (askWithoutSafetyBackup) {
         SafetyBackupFailedDialog(
@@ -189,9 +189,9 @@ private fun RestoreNovaBackupError() {
 }
 
 @Composable
-private fun CollectEvents(events: Flow<Event>, onSafetyBackupFailed: () -> Unit) {
+private fun CollectEvents(events: Flow<Event>, onSafetyBackupError: () -> Unit) {
     val context = LocalContext.current
-    val currentOnSafetyBackupFailed by rememberUpdatedState(onSafetyBackupFailed)
+    val currentOnSafetyBackupError by rememberUpdatedState(onSafetyBackupError)
 
     LaunchedEffect(Unit) {
         events.collect { event ->
@@ -207,7 +207,7 @@ private fun CollectEvents(events: Flow<Event>, onSafetyBackupFailed: () -> Unit)
                         .show()
                 }
 
-                is Event.SafetyBackupFailed -> currentOnSafetyBackupFailed()
+                is Event.SafetyBackupFailed -> currentOnSafetyBackupError()
             }
         }
     }
