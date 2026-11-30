@@ -5,6 +5,7 @@ import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -15,11 +16,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.lawnchair.backup.AutoBackup
+import app.lawnchair.backup.SafetyBackup
 import app.lawnchair.backup.ui.restoreBackupOpener
 import app.lawnchair.backup.ui.restoreNovaBackupOpener
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
+import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
@@ -29,9 +32,12 @@ import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.preferences.navigation.CreateBackup
+import app.lawnchair.ui.preferences.navigation.RestoreBackup
 import com.android.launcher3.R
 import java.text.DateFormat
+import java.util.Base64
 import java.util.Date
 import kotlinx.coroutines.launch
 
@@ -56,12 +62,53 @@ fun BackupAndRestorePreference(
                 onClick = restoreBackupOpener(),
             )
         }
+        SafetyBackupPreferences()
         AutoBackupPreferences()
         PreferenceGroup {
             ClickablePreference(
                 label = stringResource(R.string.restore_nova_backup),
                 subtitle = stringResource(R.string.restore_nova_backup_description),
                 onClick = restoreNovaBackupOpener(),
+            )
+        }
+    }
+}
+
+/**
+ * Fork: the states saved before a backup or a Nova backup replaced them (see [SafetyBackup]).
+ * Tapping one opens the usual restore screen for it.
+ */
+@Composable
+private fun SafetyBackupPreferences(
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val navController = LocalNavController.current
+    val entries = remember { SafetyBackup.list(context) }
+
+    PreferenceGroup(
+        heading = stringResource(R.string.safety_backup_label),
+        description = stringResource(R.string.safety_backup_description),
+        modifier = modifier,
+    ) {
+        if (entries.isEmpty()) {
+            PreferenceTemplate(
+                title = { Text(text = stringResource(R.string.safety_backup_none)) },
+            )
+        }
+        entries.forEach { entry ->
+            ClickablePreference(
+                label = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(entry.time)),
+                subtitle = stringResource(
+                    when (entry.reason) {
+                        SafetyBackup.Reason.RESTORE -> R.string.safety_backup_before_restore
+                        SafetyBackup.Reason.NOVA_IMPORT -> R.string.safety_backup_before_nova
+                    },
+                ),
+                onClick = {
+                    val base64Uri = Base64.getEncoder().encodeToString(entry.uri.toString().toByteArray())
+                    navController.navigate(RestoreBackup(base64Uri))
+                },
             )
         }
     }

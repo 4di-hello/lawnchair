@@ -43,6 +43,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import app.lawnchair.backup.LawnchairBackup
+import app.lawnchair.backup.SafetyBackup
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.components.DummyLauncherBox
@@ -124,17 +125,34 @@ fun ColumnScope.RestoreBackupOptions(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var restoringBackup by remember { mutableStateOf(false) }
+    var askWithoutSafetyBackup by remember { mutableStateOf(false) }
     if (restoringBackup) {
         BackHandler {}
     }
 
-    fun restoreBackup() {
+    fun restoreBackup(saveCurrentState: Boolean = true) {
         if (restoringBackup) return
         scope.launch {
             restoringBackup = true
+            // Fork: save the current state first, so the restore can be undone.
+            if (saveCurrentState) {
+                val saved = runCatching {
+                    SafetyBackup.create(
+                        context,
+                        SafetyBackup.Reason.RESTORE,
+                        withWallpaper = contents.hasFlag(LawnchairBackup.INCLUDE_WALLPAPER),
+                        keep = backup.uri,
+                    )
+                }.onFailure { Log.w("RestoreBackupScreen", "could not save the current state", it) }.isSuccess
+                if (!saved) {
+                    restoringBackup = false
+                    askWithoutSafetyBackup = true
+                    return@launch
+                }
+            }
             try {
                 backup.restore(contents)
-                Toast.makeText(context, R.string.backup_restore_success, Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.backup_restore_success_undo, Toast.LENGTH_LONG).show()
                 restartLauncher(context)
             } catch (t: Throwable) {
                 Log.e("RestoreBackupScreen", "failed to restore backup", t)
@@ -142,6 +160,16 @@ fun ColumnScope.RestoreBackupOptions(
             }
             restoringBackup = false
         }
+    }
+
+    if (askWithoutSafetyBackup) {
+        SafetyBackupFailedDialog(
+            onConfirm = {
+                askWithoutSafetyBackup = false
+                restoreBackup(saveCurrentState = false)
+            },
+            onDismiss = { askWithoutSafetyBackup = false },
+        )
     }
 
     if (isPortrait) {
@@ -207,7 +235,7 @@ fun ColumnScope.RestoreBackupOptions(
             enabled = contents != 0 && !restoringBackup,
             shapes = ButtonDefaults.shapes(),
         ) {
-            Text(text = stringResource(id = R.string.action_restore))
+            Text(text = stringResource(id = if (restoringBackup) R.string.restore_in_progress else R.string.action_restore))
         }
     }
 }

@@ -106,8 +106,7 @@ object AutoBackup {
         val prefs = PreferenceManager2.getInstance(context)
         val folder = prefs.autoBackupFolder.firstCached(prefs).toUri()
         val keep = prefs.autoBackupKeep.firstCached(prefs).coerceAtLeast(1)
-        val preview = withTimeoutOrNull(PREVIEW_TIMEOUT_MS) { capturePreview(context) }
-            ?: Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        val preview = capturePreviewOrBlank(context)
         withContext(Dispatchers.IO) {
             val resolver = context.contentResolver
             val parent = DocumentsContract.buildDocumentUriUsingTree(folder, DocumentsContract.getTreeDocumentId(folder))
@@ -160,6 +159,17 @@ object AutoBackup {
             }
         }
         state.edit { putString(KEY_OWN_BACKUPS, (notDeleted + kept).joinToString("\n")) }
+    }
+
+    /**
+     * The preview of a backup: the home screen drawn like the manual backup does, or a blank image
+     * if drawing takes too long. Also used by [SafetyBackup].
+     */
+    internal suspend fun capturePreviewOrBlank(context: Context): Bitmap {
+        val preview = withContext(Dispatchers.Main) {
+            withTimeoutOrNull(PREVIEW_TIMEOUT_MS) { capturePreview(context.applicationContext) }
+        }
+        return preview ?: Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
     }
 
     /** Draws the home screen like the manual backup does, for the preview in the restore screen. */

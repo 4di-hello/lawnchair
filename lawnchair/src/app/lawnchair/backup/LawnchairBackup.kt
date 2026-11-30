@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
 
 class LawnchairBackup(
     private val context: Context,
-    private val uri: Uri,
+    val uri: Uri,
 ) {
     lateinit var info: BackupInfo
     var screenshot: Bitmap? = null

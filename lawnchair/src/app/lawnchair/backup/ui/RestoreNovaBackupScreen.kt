@@ -18,7 +18,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -65,8 +69,19 @@ internal fun RestoreNovaBackupScreen(
     viewModel: RestoreNovaBackupViewModel = viewModel(),
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle()
+    var askWithoutSafetyBackup by remember { mutableStateOf(false) }
 
-    CollectEvents(viewModel.events)
+    CollectEvents(viewModel.events, onSafetyBackupFailed = { askWithoutSafetyBackup = true })
+
+    if (askWithoutSafetyBackup) {
+        SafetyBackupFailedDialog(
+            onConfirm = {
+                askWithoutSafetyBackup = false
+                viewModel.restore(saveCurrentState = false)
+            },
+            onDismiss = { askWithoutSafetyBackup = false },
+        )
+    }
 
     PreferenceLayout(
         label = stringResource(id = R.string.restore_nova_backup),
@@ -76,7 +91,7 @@ internal fun RestoreNovaBackupScreen(
             is State.Success -> {
                 RestoreNovaBackupContent(
                     state = stateValue,
-                    onRestore = viewModel::restore,
+                    onRestore = { viewModel.restore() },
                 )
             }
 
@@ -111,7 +126,7 @@ internal fun ColumnScope.RestoreNovaBackupContent(
                 .fillMaxWidth(),
             enabled = !state.isRestoring,
         ) {
-            Text(text = stringResource(id = R.string.action_restore))
+            Text(text = stringResource(id = if (state.isRestoring) R.string.restore_in_progress else R.string.action_restore))
         }
     }
 }
@@ -174,14 +189,15 @@ private fun RestoreNovaBackupError() {
 }
 
 @Composable
-private fun CollectEvents(events: Flow<Event>) {
+private fun CollectEvents(events: Flow<Event>, onSafetyBackupFailed: () -> Unit) {
     val context = LocalContext.current
+    val currentOnSafetyBackupFailed by rememberUpdatedState(onSafetyBackupFailed)
 
     LaunchedEffect(Unit) {
         events.collect { event ->
             when (event) {
                 is Event.RestoreSuccess -> {
-                    Toast.makeText(context, R.string.backup_restore_success, Toast.LENGTH_SHORT)
+                    Toast.makeText(context, R.string.backup_restore_success_undo, Toast.LENGTH_LONG)
                         .show()
                     restartLauncher(context)
                 }
@@ -190,6 +206,8 @@ private fun CollectEvents(events: Flow<Event>) {
                     Toast.makeText(context, R.string.backup_restore_error, Toast.LENGTH_SHORT)
                         .show()
                 }
+
+                is Event.SafetyBackupFailed -> currentOnSafetyBackupFailed()
             }
         }
     }
