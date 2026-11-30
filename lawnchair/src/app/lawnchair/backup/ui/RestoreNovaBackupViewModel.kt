@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.lawnchair.backup.NovaBackupConverter
 import app.lawnchair.backup.NovaBackupConverter.NovaBackupInfo
+import app.lawnchair.backup.SafetyBackup
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +22,9 @@ internal class RestoreNovaBackupViewModel(
     sealed interface Event {
         data object RestoreSuccess : Event
         data object RestoreError : Event
+
+        /** Fork: the current state could not be saved first; ask before restoring anyway. */
+        data object SafetyBackupFailed : Event
     }
 
     sealed interface State {
@@ -59,12 +63,23 @@ internal class RestoreNovaBackupViewModel(
         }
     }
 
-    fun restore() {
+    fun restore(saveCurrentState: Boolean = true) {
         val state = _state.value as? State.Success ?: return
         if (state.isRestoring) return
 
         viewModelScope.launch {
             _state.value = state.copy(isRestoring = true)
+            // Fork: save the current state first, so the import can be undone.
+            if (saveCurrentState) {
+                val saved = runCatching {
+                    SafetyBackup.create(getApplication(), SafetyBackup.Reason.NOVA_IMPORT, withWallpaper = false)
+                }.onFailure { Log.w("RestoreNovaBackup", "could not save the current state", it) }.isSuccess
+                if (!saved) {
+                    _state.value = state.copy(isRestoring = false)
+                    _events.send(Event.SafetyBackupFailed)
+                    return@launch
+                }
+            }
             try {
                 converter.convertAndRestore(state.info)
                 _events.send(Event.RestoreSuccess)

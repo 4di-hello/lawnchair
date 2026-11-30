@@ -587,6 +587,16 @@
     <string name="auto_backup_never">Noch keine automatische Sicherung</string>
     <string name="auto_backup_failed">Letzte Sicherung fehlgeschlagen: %1$s</string>
     <string name="auto_backup_error_folder">In den Sicherungsordner kann nicht geschrieben werden. Bitte wähle ihn neu.</string>
+    <string name="restore_in_progress">Wird wiederhergestellt …</string>
+    <string name="backup_restore_success_undo">Wiederhergestellt. Den vorherigen Stand holst Du unter „Sichern und Wiederherstellen“ zurück.</string>
+    <string name="safety_backup_label">Wiederherstellen rückgängig machen</string>
+    <string name="safety_backup_description">Bevor eine Sicherung oder eine Nova-Sicherung das Layout ersetzt, wird der bisherige Stand hier gesichert. Die letzten drei bleiben erhalten.</string>
+    <string name="safety_backup_none">Noch nichts gesichert</string>
+    <string name="safety_backup_before_restore">Vor dem Wiederherstellen einer Sicherung</string>
+    <string name="safety_backup_before_nova">Vor dem Wiederherstellen einer Nova-Sicherung</string>
+    <string name="safety_backup_failed_title">Bisheriger Stand nicht gesichert</string>
+    <string name="safety_backup_failed_text">Layout und Einstellungen konnten vorher nicht gesichert werden. Die Wiederherstellung ließe sich dann nicht rückgängig machen. Trotzdem wiederherstellen?</string>
+    <string name="safety_backup_restore_anyway">Trotzdem wiederherstellen</string>
     <string name="all_apps_search_result_launcher_settings">Launcher-Einstellungen</string>
     <string name="search_pref_result_launcher_settings_title">Launcher-Einstellungen</string>
     <string name="search_pref_result_launcher_settings_description">Findet die Einstellungen dieses Launchers und öffnet sie</string>

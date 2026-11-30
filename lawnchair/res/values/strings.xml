@@ -717,6 +717,16 @@
     <string name="auto_backup_never">No automatic backup yet</string>
     <string name="auto_backup_failed">Last backup failed: %1$s</string>
     <string name="auto_backup_error_folder">The backup folder cannot be written. Please select it again.</string>
+    <string name="restore_in_progress">Restoring…</string>
+    <string name="backup_restore_success_undo">Restored. The previous state can be brought back under Backup and restore.</string>
+    <string name="safety_backup_label">Undo restore</string>
+    <string name="safety_backup_description">Before a backup or a Nova backup replaces the layout, the previous state is saved here. The last three are kept.</string>
+    <string name="safety_backup_none">Nothing saved yet</string>
+    <string name="safety_backup_before_restore">Before restoring a backup</string>
+    <string name="safety_backup_before_nova">Before restoring a Nova backup</string>
+    <string name="safety_backup_failed_title">Previous state not saved</string>
+    <string name="safety_backup_failed_text">Layout and settings could not be saved first, so this restore could not be undone. Restore anyway?</string>
+    <string name="safety_backup_restore_anyway">Restore anyway</string>
     <string name="all_apps_search_result_launcher_settings">Launcher settings</string>
     <string name="search_pref_result_launcher_settings_title">Launcher settings</string>
     <string name="search_pref_result_launcher_settings_description">Finds the settings of this launcher and opens them</string>

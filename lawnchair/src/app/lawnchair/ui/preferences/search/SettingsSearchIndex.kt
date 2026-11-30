@@ -233,6 +233,7 @@ internal val settingsSearchEntries = listOf(
     SettingsSearchEntry("create_backup", null, "BackupAndRestore", "backup_and_restore_label", false),
     SettingsSearchEntry("restore_backup", null, "BackupAndRestore", "backup_and_restore_label", false),
     SettingsSearchEntry("restore_nova_backup", null, "BackupAndRestore", "backup_and_restore_label", false),
+    SettingsSearchEntry("safety_backup_label", "safety_backup_description", "BackupAndRestore", "backup_and_restore_label", true),
     SettingsSearchEntry("auto_backup_label", null, "BackupAndRestore", "backup_and_restore_label", true),
     SettingsSearchEntry("auto_backup_folder", null, "BackupAndRestore", "backup_and_restore_label", false),
     SettingsSearchEntry("auto_backup_interval", null, "BackupAndRestore", "backup_and_restore_label", false),
