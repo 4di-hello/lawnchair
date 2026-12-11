@@ -1,4 +1,4 @@
-**TL;DR:** Lawnchair-Fork, Stand 11.12.2026. Gesten auf App-Symbolen funktionieren jetzt in alle vier Richtungen, auch auf Ordnern und pro Element. Sie können auch Verknüpfungen öffnen, etwa einen bestimmten Chat. Ins Internet geht der Launcher nur noch für Updates.
+**TL;DR:** 4di-hellos Lawnchair-Fork, Stand 11.12.2026. Gesten auf App-Symbolen funktionieren jetzt in alle vier Richtungen, auch auf Ordnern und pro Element. Sie können auch Verknüpfungen öffnen, etwa einen bestimmten Chat. Ins Internet geht der Launcher nur noch für Updates.
 
 ## Neu in diesem Stand
 - **Aktueller Lawnchair-Stand übernommen** (bis 10.12.2026), unter anderem:
