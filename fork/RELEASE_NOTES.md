@@ -1,6 +1,14 @@
-**TL;DR:** Lawnchair-Fork, Stand 30.11.2026. Gesten auf App-Symbolen funktionieren jetzt in alle vier Richtungen, auch auf Ordnern und pro Element. Sie können auch Verknüpfungen öffnen, etwa einen bestimmten Chat. Ins Internet geht der Launcher nur noch für Updates.
+**TL;DR:** Lawnchair-Fork, Stand 11.12.2026. Gesten auf App-Symbolen funktionieren jetzt in alle vier Richtungen, auch auf Ordnern und pro Element. Sie können auch Verknüpfungen öffnen, etwa einen bestimmten Chat. Ins Internet geht der Launcher nur noch für Updates.
 
 ## Neu in diesem Stand
+- **Aktueller Lawnchair-Stand übernommen** (bis 10.12.2026), unter anderem:
+  - **Cover-Modus für Ordner:** Lange auf einen Ordner drücken → „Cover-Modus“. Der Ordner zeigt dann das Symbol seiner ersten App, Antippen startet diese App, nach oben wischen öffnet den Ordner. Hat der Ordner eine eigene Geste nach oben, gilt diese. Ein eigenes Ordnersymbol hat Vorrang vor dem Cover-Modus.
+  - Ordner mit nur einer App können in der App-Übersicht angezeigt werden.
+  - Geschwindigkeit der Ordner-Animation einstellbar.
+  - Wetter im Smartspace in der regionalen Temperatureinheit.
+  - Symbole werden im Querformat über 100 % Größe nicht mehr abgeschnitten.
+  - Arbeitsprofil-Apps lassen sich über das Langdruck-Menü deinstallieren.
+  - Vorbereitungen für Android 17.
 - **Wiederherstellen rückgängig machen:** Bevor eine Sicherung oder eine Nova-Sicherung das Layout ersetzt, sichert der Launcher den bisherigen Stand. Unter Einstellungen → Sichern und Wiederherstellen → „Wiederherstellen rückgängig machen“ stehen die letzten drei Stände mit Datum und lassen sich mit einem Tipp zurückspielen. Klappt das Sichern vorher nicht, fragt der Launcher, ob er trotzdem wiederherstellen soll.
 - **Nova-Gesten übernehmen:** „Nova-Backup wiederherstellen“ übernimmt jetzt auch die Wischgesten nach oben und unten auf Apps, Ordnern und Verknüpfungen sowie die Startbildschirm-Gesten (Wischen, Zwei-Finger-Wischen, Doppeltippen). Ziele sind Apps, App-Verknüpfungen (z. B. Tasker-Tasks) und Nova-Aktionen wie App-Übersicht, Benachrichtigungen, Letzte Apps und Suche. Nova-eigene Ziele wie „Nova-Einstellungen“ werden ausgelassen. Die Vorschau zeigt, wie viele Gesten übernommen werden. Achtung: Eigene Gesten, Namen und Symbole einzelner Elemente des bisherigen Layouts werden dabei entfernt, weil das Layout ersetzt wird.
 - **Fehlerbehebungen aus den Lawnchair-PRs:**
