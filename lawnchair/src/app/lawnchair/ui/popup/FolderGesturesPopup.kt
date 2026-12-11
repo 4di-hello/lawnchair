@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.lawnchair.LawnchairLauncher
+import app.lawnchair.folder.FolderCoverMode
 import app.lawnchair.gestures.type.GestureType
 import app.lawnchair.launcherNullable
 import app.lawnchair.ui.preferences.PreferenceActivity
@@ -30,7 +31,7 @@ import com.android.launcher3.views.OptionsPopupView
 
 /**
  * LC: Long-pressing a home screen folder shows a small menu to rename the folder, pick an icon
- * for it or set its swipe gestures.
+ * for it, set its swipe gestures or turn cover mode on and off.
  * Like the app shortcut popup, it closes as soon as the folder is dragged.
  */
 object FolderGesturesPopup {
@@ -78,6 +79,15 @@ object FolderGesturesPopup {
                     StatsLogManager.LauncherEvent.IGNORE,
                 ) {
                     showFolderGestures(launcher, itemId, title)
+                    true
+                },
+                OptionsPopupView.OptionItem(
+                    launcher,
+                    if (FolderCoverMode.isEnabled(info)) R.string.disable_cover_mode else R.string.enable_cover_mode,
+                    R.drawable.ic_apps,
+                    StatsLogManager.LauncherEvent.IGNORE,
+                ) {
+                    folderIcon.toggleCoverMode()
                     true
                 },
             ),
