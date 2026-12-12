@@ -30,6 +30,8 @@
   - Ordner mit eigenem Symbol zeigen den Benachrichtigungspunkt, sobald irgendeine App darin etwas Neues hat, auch im Cover-Modus.
   - Beim Ziehen eines Ordners mit eigenem Symbol bleibt das eigene Symbol unter dem Finger.
   - Die Vorschau eines geschlossenen Ordners zeigt das neue Symbol einer angepassten Verknüpfung auch dann, wenn es erst nach dem Schließen fertig geladen ist.
+  - Angepasste Verknüpfungen in Taskleisten-Ordnern bringen den Launcher nicht mehr zum Absturz, wenn ihr eigenes Symbol fertig geladen ist.
+  - Im Cover-Modus bleibt das Cover-Symbol mit seinem eigenen Benachrichtigungspunkt, bis das eigene Ordnersymbol wirklich geladen ist.
   - Der Neuversuch beim Laden eines Verknüpfungssymbols gilt auch für Verknüpfungen, die erst während der Wartezeit dazugekommen sind.
 - **Verknüpfung als Gestenziel** wird beim Auswählen sofort angeheftet, damit die App sie nicht vorher zurückziehen kann.
 - **Aktionen als Startbildschirm-Verknüpfung:** App-Verknüpfungen werden dort nicht mehr angeboten, weil sie von dort nicht starten würden.
