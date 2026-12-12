@@ -54,7 +54,12 @@ class OpenAppGestureHandler(
                 // Fork: a shortcut created by an app's shortcut setup (e.g. a Tasker task),
                 // which is a plain intent to start.
                 try {
-                    launcher.startActivity(Intent(target.intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    val intent = safeShortcutIntent(launcher, target.intent)
+                    if (intent == null) {
+                        Toast.makeText(launcher, R.string.gesture_shortcut_unavailable, Toast.LENGTH_SHORT).show()
+                        return
+                    }
+                    launcher.startActivity(intent)
                 } catch (e: Exception) {
                     Log.w("OpenAppGestureHandler", "Could not start shortcut ${target.intent}", e)
                     Toast.makeText(launcher, R.string.gesture_shortcut_unavailable, Toast.LENGTH_SHORT).show()
@@ -62,6 +67,29 @@ class OpenAppGestureHandler(
             }
         }
     }
+}
+
+/**
+ * Fork: the stored intent of a legacy shortcut as it is started: a plain activity start, and
+ * the launcher's own activities only where other apps may start them too. Returns null when
+ * the intent is not started.
+ */
+internal fun safeShortcutIntent(context: Context, stored: Intent): Intent? {
+    val intent = Intent(stored).apply {
+        selector = null
+        clipData = null
+        removeFlags(
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
+                Intent.FLAG_GRANT_PREFIX_URI_PERMISSION,
+        )
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    val activity = intent.resolveActivityInfo(context.packageManager, 0) ?: return null
+    // The launcher's own activities only when other apps may start them too.
+    if (activity.packageName == context.packageName && !activity.exported) return null
+    return intent
 }
 
 @Serializable
