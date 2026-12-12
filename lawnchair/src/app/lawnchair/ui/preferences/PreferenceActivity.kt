@@ -40,7 +40,9 @@ class PreferenceActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val initialRoute: PreferenceRoute? = intent.getStringExtra(EXTRA_DESTINATION_ROUTE)?.let { routeString ->
+        // LC: a start page and a highlight come from the launcher itself, through its own alias.
+        val isInternal = intent.component?.className == INTERNAL_ACTIVITY
+        val initialRoute: PreferenceRoute? = intent.getStringExtra(EXTRA_DESTINATION_ROUTE)?.takeIf { isInternal }?.let { routeString ->
             try {
                 Json.decodeFromString<PreferenceRoute>(routeString)
             } catch (e: Exception) {
@@ -49,7 +51,7 @@ class PreferenceActivity : ComponentActivity() {
         }
 
         // Fork: a launcher setting found by the app drawer search is highlighted when shown.
-        intent.getStringExtra(EXTRA_SEARCH_HIGHLIGHT)?.let { SettingsSearchHighlight.set(it) }
+        intent.getStringExtra(EXTRA_SEARCH_HIGHLIGHT)?.takeIf { isInternal }?.let { SettingsSearchHighlight.set(it) }
 
         setContent {
             LawnchairTheme {
@@ -74,10 +76,11 @@ class PreferenceActivity : ComponentActivity() {
 
         const val EXTRA_SEARCH_HIGHLIGHT = "app.lawnchair.ui.preferences.SEARCH_HIGHLIGHT"
         private const val EXTRA_DESTINATION_ROUTE = "app.lawnchair.ui.preferences.DESTINATION_ROUTE"
+        private const val INTERNAL_ACTIVITY = "app.lawnchair.ui.preferences.InternalPreferenceActivity"
 
         @JvmStatic
         fun createIntent(context: Context, destination: PreferenceRoute): Intent {
-            val intent = Intent(context, PreferenceActivity::class.java)
+            val intent = Intent().setClassName(context, INTERNAL_ACTIVITY)
             val routeString = Json.encodeToString(destination)
             intent.putExtra(EXTRA_DESTINATION_ROUTE, routeString)
             return intent

@@ -83,6 +83,12 @@
             </intent-filter>
         </activity>
 
+        <!-- LC: the launcher's own way into a specific settings page. -->
+        <activity-alias
+            android:name="app.lawnchair.ui.preferences.InternalPreferenceActivity"
+            android:targetActivity="app.lawnchair.ui.preferences.PreferenceActivity"
+            android:exported="false" />
+
         <activity
             android:label="@string/lawnchair_actions"
             android:icon="@mipmap/ic_launcher_home"
@@ -154,6 +160,13 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
+
+        <!-- LC: the layout database is only used by the launcher itself. -->
+        <provider
+            android:name="com.android.launcher3.LauncherProvider"
+            android:authorities="${applicationId}.settings"
+            android:exported="false"
+            tools:replace="android:exported" />
 
         <provider
             android:name="app.lawnchair.bugreport.FileProvider"
