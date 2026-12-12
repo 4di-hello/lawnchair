@@ -44,6 +44,7 @@ import com.android.launcher3.provider.LauncherDbUtils.shiftWorkspaceByXCells
 import com.android.launcher3.util.CellAndSpan
 import com.android.launcher3.util.GridOccupancy
 import com.android.launcher3.util.IntArray
+import app.lawnchair.override.ItemSettingsIds
 import app.lawnchair.preferences2.firstCached
 
 class GridSizeMigrationLogic {
@@ -120,6 +121,8 @@ class GridSizeMigrationLogic {
                 // item.
                 val idsInUse = mutableListOf<Int>()
 
+                // Fork: items get new ids here; their gestures, names and icons move along.
+                ItemSettingsIds.beginMigration()
                 // Migrate hotseat.
                 migrateHotseat(
                     srcDeviceState.numHotseat,
@@ -134,6 +137,7 @@ class GridSizeMigrationLogic {
 
                 dropTable(t.db, TMP_TABLE)
                 t.commit()
+                ItemSettingsIds.finishMigration(context, true)
 
                 if (isOneGridMigration(srcDeviceState, destDeviceState)) {
                     statsLogManager.logger().log(LAUNCHER_STANDARD_ONE_GRID_MIGRATION)
@@ -142,6 +146,7 @@ class GridSizeMigrationLogic {
             }
         } catch (e: Exception) {
             FileLog.e(TAG, "Error during grid migration", e)
+            ItemSettingsIds.finishMigration(context, false)
         } finally {
             Log.v(
                 TAG,
@@ -180,6 +185,8 @@ class GridSizeMigrationLogic {
 
         val itemsToBeAdded = getItemsToBeAdded(srcHotseatItems, filteredDstHotseatItems)
         val itemsToBeRemoved = getItemsToBeRemoved(srcHotseatItems, filteredDstHotseatItems)
+        // Fork: pairs the items the target grid already holds with the old ones.
+        ItemSettingsIds.onItemsCompared(srcHotseatItems, filteredDstHotseatItems, itemsToBeAdded, itemsToBeRemoved)
 
         if (DEBUG) {
             Log.d(
@@ -262,6 +269,8 @@ class GridSizeMigrationLogic {
 
         val workspaceToBeAdded = getItemsToBeAdded(srcWorkspaceItems, dstWorkspaceItems)
         toBeRemoved.addAll(getItemsToBeRemoved(srcWorkspaceItems, dstWorkspaceItems))
+        // Fork: pairs the items the target grid already holds with the old ones.
+        ItemSettingsIds.onItemsCompared(srcWorkspaceItems, dstWorkspaceItems, workspaceToBeAdded, toBeRemoved)
 
         if (DEBUG) {
             Log.d(
