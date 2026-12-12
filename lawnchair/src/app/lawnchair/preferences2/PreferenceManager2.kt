@@ -1096,9 +1096,52 @@ class PreferenceManager2 @Inject constructor(
     suspend fun clearItemSettings() {
         preferencesDataStore.edit { prefs ->
             prefs.asMap().keys
-                .filter { key -> listOf("item:", "item_title:", "folder_icon:").any { key.name.startsWith(it) } }
+                .filter { key -> ITEM_SETTING_PREFIXES.any { key.name.startsWith(it) } }
                 .forEach { key -> prefs.remove(stringPreferencesKey(key.name)) }
         }
+    }
+
+    /**
+     * Fork: moves the settings kept per home screen item to the item's new id after the grid
+     * migration gave it one ([newIds]: old id to new id). Settings of the migrated layout's
+     * items ([oldIds]) that have no new id are removed, because their item is gone. Settings of
+     * other ids are left as they are.
+     */
+    suspend fun remapItemSettings(newIds: Map<Int, Int>, oldIds: Set<Int>) {
+        preferencesDataStore.edit { prefs ->
+            val moved = mutableMapOf<String, String>()
+            prefs.asMap().forEach { (key, value) ->
+                val (prefix, id, suffix) = splitItemSettingKey(key.name) ?: return@forEach
+                if (id !in oldIds) return@forEach
+                prefs.remove(stringPreferencesKey(key.name))
+                val newId = newIds[id] ?: return@forEach
+                (value as? String)?.let { moved["$prefix$newId$suffix"] = it }
+            }
+            // Written after all removals, so an id that moves onto another moved id is kept.
+            moved.forEach { (name, value) -> prefs[stringPreferencesKey(name)] = value }
+        }
+    }
+
+    /**
+     * Fork: removes the settings kept per home screen item whose item no longer exists
+     * ([existingIds] are the ids in the launcher database). A new item can get the id of a
+     * removed one and would otherwise take over its gestures, name and icon.
+     */
+    suspend fun removeItemSettingsExcept(existingIds: Set<Int>) {
+        preferencesDataStore.edit { prefs ->
+            prefs.asMap().keys
+                .filter { key -> splitItemSettingKey(key.name)?.let { it.second !in existingIds } == true }
+                .forEach { key -> prefs.remove(stringPreferencesKey(key.name)) }
+        }
+    }
+
+    /** Fork: prefix, item id and suffix of a per-item setting key, or null for other keys. */
+    private fun splitItemSettingKey(name: String): Triple<String, Int, String>? {
+        val prefix = ITEM_SETTING_PREFIXES.firstOrNull { name.startsWith(it) } ?: return null
+        val rest = name.removePrefix(prefix)
+        val idPart = rest.substringBefore(':')
+        val id = idPart.toIntOrNull() ?: return null
+        return Triple(prefix, id, rest.removePrefix(idPart))
     }
 
     /** Fork: removes one stored gesture; an item then uses its app's gesture again. */
@@ -1166,6 +1209,9 @@ class PreferenceManager2 @Inject constructor(
         }
 
     companion object {
+        // Fork: keys of the settings kept per home screen item, followed by the item id.
+        private val ITEM_SETTING_PREFIXES = listOf("item:", "item_title:", "folder_icon:")
+
         private val Context.preferencesDataStore by preferencesDataStore(
             name = "preferences",
             produceMigrations = { listOf(SharedPreferencesMigration(context = it).produceMigration()) },

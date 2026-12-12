@@ -120,6 +120,8 @@ import java.util.stream.Collectors;
 import javax.inject.Named;
 import javax.inject.Provider;
 
+import app.lawnchair.override.ItemSettingsIds;
+
 /**
  * Runnable for the thread that loads the contents of the launcher:
  *   - workspace icons
@@ -447,6 +449,8 @@ public class LoaderTask implements Runnable {
         }
         Log.d(TAG, "loadWorkspace: loading default favorites if necessary");
         dbController.loadDefaultFavoritesIfNecessary();
+        // Fork: settings of removed items must not pass to a new item that gets the same id.
+        ItemSettingsIds.removeSettingsOfMissingItems(mContext, dbController);
 
         synchronized (mBgDataModel) {
             mBgDataModel.clear();

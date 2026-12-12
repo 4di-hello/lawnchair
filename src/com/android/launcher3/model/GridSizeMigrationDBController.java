@@ -66,6 +66,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import app.lawnchair.override.ItemSettingsIds;
+
 /**
  * This class takes care of shrinking the workspace (by maximum of one row and one column), as a
  * result of restoring from a larger device or device density change.
@@ -171,10 +173,13 @@ public class GridSizeMigrationDBController {
             DbReader destReader = new DbReader(t.getDb(), TABLE_NAME, context);
 
             Point targetSize = new Point(destDeviceState.getColumns(), destDeviceState.getRows());
+            // Fork: items get new ids here; their gestures, names and icons move along.
+            ItemSettingsIds.beginMigration();
             migrate(target, srcReader, destReader, srcDeviceState.getNumHotseat(),
                     destDeviceState.getNumHotseat(), targetSize, srcDeviceState, destDeviceState);
             dropTable(t.getDb(), TMP_TABLE);
             t.commit();
+            ItemSettingsIds.finishMigration(context, true);
             if (isOneGridMigration(srcDeviceState, destDeviceState)) {
                 statsLogManager.logger().log(LAUNCHER_STANDARD_ONE_GRID_MIGRATION);
             }
@@ -182,6 +187,7 @@ public class GridSizeMigrationDBController {
             return true;
         } catch (Exception e) {
             Log.e(TAG, "Error during grid migration", e);
+            ItemSettingsIds.finishMigration(context, false);
             return false;
         } finally {
             Log.v(TAG, "Workspace migration completed in "
@@ -219,6 +225,11 @@ public class GridSizeMigrationDBController {
 
         calcDiff(srcHotseatItems, filteredDstHotseatItems, hotseatToBeAdded, toBeRemoved);
         calcDiff(srcWorkspaceItems, dstWorkspaceItems, workspaceToBeAdded, toBeRemoved);
+        // Fork: pairs the items the target grid already holds with the old ones.
+        ItemSettingsIds.onItemsCompared(srcHotseatItems, filteredDstHotseatItems, hotseatToBeAdded,
+                toBeRemoved);
+        ItemSettingsIds.onItemsCompared(srcWorkspaceItems, dstWorkspaceItems, workspaceToBeAdded,
+                toBeRemoved);
 
         final int trgX = targetSize.x;
         final int trgY = targetSize.y;
@@ -384,6 +395,8 @@ public class GridSizeMigrationDBController {
             } while (idsInUse.contains(newId));
             values.put(LauncherSettings.Favorites._ID, newId);
             helper.getWritableDatabase().insert(destTableName, null, values);
+            // Fork: remember the new id, see ItemSettingsIds.
+            ItemSettingsIds.onItemCopied(entry != null ? entry.id : id, newId);
         }
         c.close();
         return newId;
