@@ -22,6 +22,10 @@
   - Launcher-Einstellungen sind in der App-Suche schon ab zwei Zeichen auffindbar.
   - Treffer der Einstellungssuche in der App-Suche öffnen immer die richtige Stelle.
   - Dock-Gesten reagieren nicht mehr im leeren Randbereich über den Symbolen.
+  - Ordner mit eigenem Symbol zeigen den Benachrichtigungspunkt in der richtigen Größe, auch im Cover-Modus.
+  - Wird ein Ordner geschlossen, während er sich zum Umbenennen öffnet, startet die Namensbearbeitung nicht mehr.
+  - Liegt eine angepasste Verknüpfung in einem Ordner, zeigt die Ordner-Vorschau ihr neues Symbol sofort.
+  - Konnte ein eigenes Verknüpfungssymbol nicht geladen werden, versucht der Launcher es bis zu dreimal im Abstand von 30 Sekunden erneut.
 - **Verknüpfung als Gestenziel** wird beim Auswählen sofort angeheftet, damit die App sie nicht vorher zurückziehen kann.
 - **Aktionen als Startbildschirm-Verknüpfung:** App-Verknüpfungen werden dort nicht mehr angeboten, weil sie von dort nicht starten würden.
 - **Ordner-Vorschau** zeigt die ersten vier Apps wie Nova (abschaltbar unter Ordner).
