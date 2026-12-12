@@ -133,6 +133,8 @@ public class DoubleShadowBubbleTextView extends BubbleTextView {
 
         drawDotIfNecessary(canvas);
         drawRunningAppIndicatorIfNecessary(canvas);
+        // LC: home screen icons with a label are drawn here, not by BubbleTextView#onDraw.
+        drawGestureIndicatorIfNecessary(canvas);
     }
 
     private boolean skipDoubleShadow() {

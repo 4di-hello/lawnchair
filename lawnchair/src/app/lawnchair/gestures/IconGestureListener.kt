@@ -34,6 +34,7 @@ class IconGestureListener(
     private var scrollLock = ScrollLock.NONE
     private var isAnimating = false
     private var cachedPreferences: Preferences? = null
+    private var cachedItemId = ItemInfo.NO_ID
     private var configuredGestures = emptySet<GestureType>()
     private var mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(context)
 
@@ -117,8 +118,10 @@ class IconGestureListener(
      */
     private fun getConfiguredGestures(): Set<GestureType> {
         val preferences = prefs.getCachedPreferences()
-        if (preferences !== cachedPreferences) {
+        val currentItemId = currentItemId()
+        if (preferences !== cachedPreferences || currentItemId != cachedItemId) {
             cachedPreferences = preferences
+            cachedItemId = currentItemId
             configuredGestures = GestureType.entries.filter { resolveGesture(it) != null }.toSet()
         }
         return configuredGestures
@@ -158,9 +161,19 @@ class IconGestureListener(
             .start()
     }
 
+    /**
+     * LC: the item's id, read from the view: an icon dropped on the home screen is bound before
+     * the item is saved and gets its id.
+     */
+    private fun currentItemId(): Int {
+        val id = (view.tag as? ItemInfo)?.id ?: ItemInfo.NO_ID
+        return if (id != ItemInfo.NO_ID) id else itemId
+    }
+
     /** Get gesture handler for that app's component
      * @param gestureType The type of gesture to resolve for the current component */
     private fun resolveGesture(gestureType: GestureType): GestureHandlerConfig? {
+        val itemId = currentItemId()
         if (itemId != ItemInfo.NO_ID) {
             prefs.getGestureForItemCached(itemId, gestureType)?.let { own ->
                 return own.takeUnless { it is GestureHandlerConfig.NoOp }

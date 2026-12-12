@@ -1,6 +1,7 @@
 **TL;DR:** Lawnchair-Fork, Stand 12.12.2026. Gesten auf App-Symbolen funktionieren jetzt in alle vier Richtungen, auch auf Ordnern und pro Element. Sie können auch Verknüpfungen öffnen, etwa einen bestimmten Chat. Ins Internet geht der Launcher nur noch für Updates.
 
 ## Neu in diesem Stand
+- **Wisch-Striche auf allen Symbolen:** Apps mit Beschriftung auf dem Startbildschirm zeigen ihre Gesten jetzt auch mit den kleinen Strichen. Bisher hatten nur Ordner und Dock-Symbole sie. Ein gerade auf den Startbildschirm gezogenes Symbol kennt seine eigenen Gesten jetzt sofort, nicht erst nach einem Neustart.
 - **Gesten bleiben beim Icon:** Wer Zeilen, Spalten oder die Zahl der Dock-Symbole ändert, behält jetzt die Gesten, eigenen Namen und eigenen Symbole seiner Icons und Ordner. Bisher konnten sie dabei verloren gehen oder bei einem anderen Icon landen.
 - **Keine fremden Gesten mehr:** Gesten, Namen und Symbole gelöschter Icons werden beim Start aufgeräumt, damit ein neues Icon sie nicht erbt.
 - **Mehr Sicherheit:** Andere Apps haben keinen Zugriff mehr auf die Startbildschirm-Daten des Launchers, und Verknüpfungen hinter Gesten werden vorsichtiger gestartet.

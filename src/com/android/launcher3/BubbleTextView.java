@@ -952,7 +952,7 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
     }
 
     /** LC: marks on the sides of the icon that have a swipe gesture. */
-    private void drawGestureIndicatorIfNecessary(Canvas canvas) {
+    protected void drawGestureIndicatorIfNecessary(Canvas canvas) {
         if (mGestureListener == null || !isIconSwipeGestureEnabledForCurrentState()
                 || !GestureIndicator.isEnabled(this)) {
             return;
