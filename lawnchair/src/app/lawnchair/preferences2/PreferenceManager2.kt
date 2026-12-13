@@ -1162,6 +1162,7 @@ class PreferenceManager2 @Inject constructor(
                     val id = name.removePrefix(LEGACY_ITEM_TITLE_PREFIX).toIntOrNull() ?: return@forEach
                     result[id] = text to result[id]?.second
                 }
+
                 name.startsWith(LEGACY_ITEM_ICON_PREFIX) -> {
                     val id = name.removePrefix(LEGACY_ITEM_ICON_PREFIX).toIntOrNull() ?: return@forEach
                     result[id] = result[id]?.first to text

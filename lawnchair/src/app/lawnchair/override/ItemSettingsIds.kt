@@ -107,10 +107,12 @@ object ItemSettingsIds {
                 val (title, iconJson) = customization
                 val value = when (itemTypes[id]) {
                     Favorites.ITEM_TYPE_FOLDER -> iconJson?.takeIf { FolderIconOverride.decode(it) != null }
+
                     Favorites.ITEM_TYPE_SHORTCUT, Favorites.ITEM_TYPE_DEEP_SHORTCUT -> ShortcutCustomization(
                         title = title?.takeIf(String::isNotEmpty),
                         icon = iconJson?.let(FolderIconOverride::decode),
                     ).encode()
+
                     else -> null
                 } ?: return@forEach
                 val values = ContentValues().apply { put(Favorites.APPWIDGET_PROVIDER, value) }
