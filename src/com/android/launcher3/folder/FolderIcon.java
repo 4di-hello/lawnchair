@@ -607,7 +607,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     /** LC: whether this folder's custom icon is loaded, so it is drawn in place of the preview. */
     private boolean customIconLoaded() {
         return mInfo != null && !isInAppDrawer()
-                && FolderCustomIcon.isLoaded(getContext(), mInfo.id);
+                && FolderCustomIcon.isLoaded(mInfo);
     }
 
     /**
@@ -616,7 +616,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
      */
     public boolean drawCustomIcon(Canvas canvas) {
         return mInfo != null && !isInAppDrawer()
-                && FolderCustomIcon.draw(this, mInfo.id, canvas, getFolderIconBounds());
+                && FolderCustomIcon.draw(this, mInfo, canvas, getFolderIconBounds());
     }
 
     private float getLocalCenterForIndex(int index, int curNumItems, int[] center) {
