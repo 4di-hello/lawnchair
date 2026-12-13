@@ -1148,6 +1148,38 @@ class PreferenceManager2 @Inject constructor(
         preferencesDataStore.edit { it.remove(stringPreferencesKey(prefKey)) }
     }
 
+    /**
+     * Fork: own names and icons of pinned shortcuts and folders from before they were stored in
+     * the item's database row, by item id: the name and the icon as JSON.
+     */
+    suspend fun legacyItemCustomizations(): Map<Int, Pair<String?, String?>> {
+        val result = mutableMapOf<Int, Pair<String?, String?>>()
+        preferencesDataStore.data.first().asMap().forEach { (key, value) ->
+            val text = value as? String ?: return@forEach
+            val name = key.name
+            when {
+                name.startsWith(LEGACY_ITEM_TITLE_PREFIX) -> {
+                    val id = name.removePrefix(LEGACY_ITEM_TITLE_PREFIX).toIntOrNull() ?: return@forEach
+                    result[id] = text to result[id]?.second
+                }
+                name.startsWith(LEGACY_ITEM_ICON_PREFIX) -> {
+                    val id = name.removePrefix(LEGACY_ITEM_ICON_PREFIX).toIntOrNull() ?: return@forEach
+                    result[id] = result[id]?.first to text
+                }
+            }
+        }
+        return result
+    }
+
+    /** Fork: removes the names and icons of [legacyItemCustomizations]. */
+    suspend fun removeLegacyItemCustomizations() {
+        preferencesDataStore.edit { prefs ->
+            prefs.asMap().keys
+                .filter { it.name.startsWith(LEGACY_ITEM_TITLE_PREFIX) || it.name.startsWith(LEGACY_ITEM_ICON_PREFIX) }
+                .forEach { prefs.remove(stringPreferencesKey(it.name)) }
+        }
+    }
+
     /** The item's own gesture, or null when it has none. */
     fun getGestureForItemCached(itemId: Int, gestureType: GestureType): GestureHandlerConfig? {
         val key = itemGestureKey(itemId, gestureType)
@@ -1180,7 +1212,9 @@ class PreferenceManager2 @Inject constructor(
 
     companion object {
         // Fork: keys of the settings kept per home screen item, followed by the item id.
-        private val ITEM_SETTING_PREFIXES = listOf("item:", "item_title:", "folder_icon:")
+        private const val LEGACY_ITEM_TITLE_PREFIX = "item_title:"
+        private const val LEGACY_ITEM_ICON_PREFIX = "folder_icon:"
+        private val ITEM_SETTING_PREFIXES = listOf("item:", LEGACY_ITEM_TITLE_PREFIX, LEGACY_ITEM_ICON_PREFIX)
 
         private val Context.preferencesDataStore by preferencesDataStore(
             name = "preferences",

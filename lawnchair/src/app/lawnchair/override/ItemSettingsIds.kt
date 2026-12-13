@@ -1,7 +1,9 @@
 package app.lawnchair.override
 
+import android.content.ContentValues
 import android.content.Context
 import android.util.Log
+import app.lawnchair.folder.FolderIconOverride
 import app.lawnchair.preferences2.PreferenceManager2
 import com.android.launcher3.LauncherSettings.Favorites
 import com.android.launcher3.model.DbEntry
@@ -81,6 +83,42 @@ object ItemSettingsIds {
             runBlocking { PreferenceManager2.getInstance(context).remapItemSettings(ids, known) }
         } catch (e: Exception) {
             Log.w(TAG, "Could not move the item settings to the new ids", e)
+        }
+    }
+
+    /**
+     * Moves own names and icons of pinned shortcuts and folders from the preferences into the
+     * item's database row (FolderInfo.customIcon, WorkspaceItemInfo.customization), where they
+     * are kept now. Runs before the workspace is loaded; does nothing once they are moved.
+     */
+    @JvmStatic
+    fun moveCustomizationsToRows(context: Context, dbController: ModelDbController) {
+        try {
+            val prefs = PreferenceManager2.getInstance(context)
+            val legacy = runBlocking { prefs.legacyItemCustomizations() }
+            if (legacy.isEmpty()) return
+            val itemTypes = HashMap<Int, Int>()
+            dbController.query(arrayOf(Favorites._ID, Favorites.ITEM_TYPE), null, null, null).use { cursor ->
+                while (cursor.moveToNext()) itemTypes[cursor.getInt(0)] = cursor.getInt(1)
+            }
+            // An empty database is more likely a failed load; try again next time.
+            if (itemTypes.isEmpty()) return
+            legacy.forEach { (id, customization) ->
+                val (title, iconJson) = customization
+                val value = when (itemTypes[id]) {
+                    Favorites.ITEM_TYPE_FOLDER -> iconJson?.takeIf { FolderIconOverride.decode(it) != null }
+                    Favorites.ITEM_TYPE_SHORTCUT, Favorites.ITEM_TYPE_DEEP_SHORTCUT -> ShortcutCustomization(
+                        title = title?.takeIf(String::isNotEmpty),
+                        icon = iconJson?.let(FolderIconOverride::decode),
+                    ).encode()
+                    else -> null
+                } ?: return@forEach
+                val values = ContentValues().apply { put(Favorites.APPWIDGET_PROVIDER, value) }
+                dbController.update(values, "${Favorites._ID} = $id AND ${Favorites.APPWIDGET_PROVIDER} IS NULL", null)
+            }
+            runBlocking { prefs.removeLegacyItemCustomizations() }
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not move item names and icons into their rows", e)
         }
     }
 
