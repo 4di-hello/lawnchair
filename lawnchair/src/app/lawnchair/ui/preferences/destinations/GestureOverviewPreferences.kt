@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.lawnchair.preferences2.PreferenceManager2
+import app.lawnchair.override.ShortcutCustomization
 import app.lawnchair.preferences2.StoredIconGesture
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
@@ -34,6 +34,7 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherSettings.Favorites
 import com.android.launcher3.R
+import com.android.launcher3.model.data.WorkspaceItemInfo
 import com.android.launcher3.util.ComponentKey
 import kotlin.coroutines.resume
 import kotlinx.coroutines.launch
@@ -151,7 +152,6 @@ private fun appLabel(context: Context, key: ComponentKey): String = runCatching 
 
 /** Titles of the home screen items by id, read from the launcher's model. */
 private suspend fun loadHomeItems(context: Context): Map<Int, HomeItemName> = suspendCancellableCoroutine { continuation ->
-    val prefs = PreferenceManager2.getInstance(context)
     LauncherAppState.getInstance(context).model.loadAsync { dataModel ->
         val result = if (dataModel == null) {
             emptyMap()
@@ -164,7 +164,9 @@ private suspend fun loadHomeItems(context: Context): Map<Int, HomeItemName> = su
                         info.container >= 0 -> R.string.gesture_overview_place_in_folder
                         else -> R.string.gesture_overview_place_home
                     }
-                    val title = prefs.getItemTitleCached(info.id) ?: info.title?.toString().orEmpty()
+                    val customTitle = (info as? WorkspaceItemInfo)
+                        ?.let { ShortcutCustomization.decode(it.customization)?.title }
+                    val title = customTitle ?: info.title?.toString().orEmpty()
                     info.id to HomeItemName(title, place)
                 }
             }

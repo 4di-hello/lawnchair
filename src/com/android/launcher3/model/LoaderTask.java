@@ -451,6 +451,8 @@ public class LoaderTask implements Runnable {
         dbController.loadDefaultFavoritesIfNecessary();
         // Fork: settings of removed items must not pass to a new item that gets the same id.
         ItemSettingsIds.removeSettingsOfMissingItems(mContext, dbController);
+        // Fork: own names and icons are kept in the item's row now.
+        ItemSettingsIds.moveCustomizationsToRows(mContext, dbController);
 
         synchronized (mBgDataModel) {
             mBgDataModel.clear();
